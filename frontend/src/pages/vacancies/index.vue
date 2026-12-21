@@ -216,8 +216,7 @@
                             <a
                                 :href="`https://hh.ru/vacancy/${vacancy.id}`"
                                 target="_blank"
-                                class="flex-shrink-0 px-1.5 py-0.5 text-[10px] font-semibold rounded"
-                                style="background:#c5222a;color:#fff"
+                                class="flex-shrink-0 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-[#c5222a] text-white visited:bg-gray-500"
                                 title="Открыть вакансию на hh.ru"
                             >
                                 hh.ru
