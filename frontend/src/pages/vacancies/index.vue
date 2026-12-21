@@ -82,6 +82,7 @@
                         <FacetDropdown
                             v-if="hasFacet('areaId')"
                             v-model="selectedFilters.areaId"
+                            wide
                             :options="filterOptions.areaId"
                             :dictionary="areas"
                             placeholder="Регион"
@@ -93,6 +94,7 @@
                         <FacetDropdown
                             v-if="hasFacet('countryId')"
                             v-model="selectedFilters.countryId"
+                            wide
                             :options="filterOptions.countryId"
                             :dictionary="countries"
                             placeholder="Страна"
@@ -117,6 +119,7 @@
                         <FacetDropdown
                             v-if="hasFacet('salaryCurrency')"
                             v-model="selectedFilters.salaryCurrency"
+                            wide
                             :options="filterOptions.salaryCurrency"
                             placeholder="Валюта"
                             @change="applyFilters"
@@ -127,6 +130,7 @@
                         <FacetDropdown
                             v-if="hasFacet('archived')"
                             v-model="selectedFilters.archived"
+                            wide
                             :options="filterOptions.archived"
                             :label-map="{ 0: 'Нет', 1: 'Да' }"
                             null-label="Нет"

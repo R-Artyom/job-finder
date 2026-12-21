@@ -25,7 +25,8 @@
         <!-- Dropdown -->
         <div
             v-if="open"
-            class="absolute z-50 mt-1 w-full bg-white border rounded shadow"
+            class="absolute z-50 mt-1 bg-white border rounded shadow"
+            :class="wide ? 'left-0 w-max min-w-full max-w-[180px] text-left' : 'w-full'"
             @keydown.esc.prevent="close"
             @keydown.down.prevent="focusNext"
             @keydown.up.prevent="focusPrev"
@@ -36,6 +37,7 @@
                 ref="searchInput"
                 v-model="search"
                 type="text"
+                size="1"
                 placeholder="Поиск..."
                 class="w-full text-xs px-2 py-1 border-b outline-none"
             />
@@ -53,7 +55,7 @@
                     @click="toggleOption(option.value)"
                     @mouseenter="focusedIndex = index"
                 >
-                    <span class="w-4 text-center">
+                    <span :class="wide ? 'w-3 shrink-0' : 'w-4 text-center'">
                         <svg
                             v-if="isSelected(option.value)"
                             class="w-3 h-3 text-green-600"
@@ -84,6 +86,7 @@ export default {
     name: 'FacetDropdown',
 
     props: {
+        wide: Boolean,
         modelValue: {
             type: Array,
             required: true,
