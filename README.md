@@ -1,66 +1,146 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Job Finder
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Job Finder - веб-приложение для сбора и поиска вакансий с [hh.ru](https://hh.ru/). В одном списке собраны актуальные и архивные объявления. В таблице можно сравнить зарплаты, посмотреть даты публикации и перейти к исходной вакансии или профилю работодателя на hh.ru.
 
-## About Laravel
+## Возможности
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Поиск по названию вакансии и работодателя. Для названий вакансий поддерживается поиск по началу слова.
+- Фильтры по региону, стране, валюте зарплаты, дате публикации и признаку «В архиве». Доступные варианты зависят от остальных выбранных фильтров.
+- Сортировка по номеру вакансии, названию, нижней и верхней границам зарплаты или дате публикации.
+- Автоматическая подгрузка результатов при прокрутке и переход ко всем вакансиям выбранного работодателя.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Как устроен поиск
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Laravel сохраняет вакансии, работодателей и справочник регионов в MySQL. Отдельная команда переносит данные в Elasticsearch. Когда пользователь меняет фильтры, Elasticsearch возвращает упорядоченный список идентификаторов и варианты фильтров. Laravel загружает соответствующие записи из MySQL и передаёт их интерфейсу на Vue.
 
-## Learning Laravel
+**Новые вакансии появляются в поиске после индексации.** Сборщик пропускает уже сохранённые вакансии, поэтому зарплата и архивный статус отражают состояние объявления на момент загрузки. В базе хранятся первые 100 символов описания.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Компонент | Технологии | Где смотреть |
+| --- | --- | --- |
+| Интерфейс | Vue 3, Vue Router, Axios, Tailwind CSS 4, Vite 6 | [Страница вакансий](frontend/src/pages/vacancies/index.vue) |
+| Сервер и сбор данных | PHP 8.2, Laravel 10, Symfony DomCrawler | [Контроллеры](app/Http/Controllers), [команды Artisan](app/Console/Commands) |
+| Хранение данных | MySQL 8.0 | [Модели](app/Models), [миграции](database/migrations) |
+| Поиск | Elasticsearch 8.13.4 | [Настройки индекса](app/Elastic/Indexes/vacancies.php), [поисковые запросы и фильтры](app/Services/Vacancies) |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Локальный запуск
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Для запуска нужны Docker и Docker Compose. Выполняйте команды из корня репозитория. Инструкция рассчитана на новую локальную базу и пустой Elasticsearch.
 
-## Laravel Sponsors
+### 1. Настройте окружение
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Если файла `.env` ещё нет, скопируйте шаблон.
 
-### Premium Partners
+```bash
+cp -n .env.example .env
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+В `.env` укажите `UID` и `GID` своего пользователя Linux (команды `id -u` и `id -g`). Значения `DB_USERNAME` и `DB_PASSWORD` возьмите из `MYSQL_USER` и `MYSQL_PASSWORD` сервиса `db` в [docker-compose.yml](docker-compose.yml).
 
-## Contributing
+В шаблоне активны настройки Elasticsearch для сервера. Замените их локальными и отключите отправку уведомлений. Оставьте по одной строке для каждой переменной.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```dotenv
+APP_HTTP_PORT=8080
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=job_finder
+ELASTICSEARCH_HOST=http://elasticsearch:9200
+ELASTICSEARCH_USERNAME=
+ELASTICSEARCH_PASSWORD=
+ELASTICSEARCH_CA_BUNDLE=
+ENABLE_EMAIL_NOTIFICATIONS=false
+ENABLE_TELEGRAM_NOTIFICATIONS=false
+ENABLE_HTML_PARSE=true
+```
 
-## Code of Conduct
+Локальный Elasticsearch работает по HTTP без авторизации. Не открывайте его порт во внешнюю сеть.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 2. Запустите сервер и создайте индекс
 
-## Security Vulnerabilities
+Команду `key:generate` выполняйте только при первом запуске с пустым `APP_KEY`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+docker compose up -d --build db elasticsearch app nginx
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+```
 
-## License
+Дождитесь готовности MySQL и Elasticsearch, затем выполните миграции и создайте индекс.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+docker compose exec app php artisan migrate
+docker compose exec app php artisan elastic:create-vacancies-index
+docker compose exec app php artisan elastic:switch-vacancies-alias
+curl 'http://localhost:8080/api/vacancies?limit=1'
+```
+
+API обращается к индексу через псевдоним `vacancies`. Команда переключения связывает его с текущей версией `vacancies_v3`, заданной в [Index.php](app/Elastic/Index.php). На пустой базе ожидается JSON с `"data": []`.
+
+### 3. Запустите интерфейс
+
+Зависимости уже есть в репозитории. Если они несовместимы с вашей платформой, перед запуском переустановите их командой `docker compose run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp frontend npm ci`. Она пересоздаст отслеживаемый Git каталог `frontend/node_modules`.
+
+```bash
+docker compose up -d frontend
+```
+
+Откройте [список вакансий](http://localhost:5173/vacancies). Vite пересылает запросы `/api` на `http://172.17.0.1:8080`. Если этот адрес недоступен из контейнера, в [frontend/vite.config.js](frontend/vite.config.js) укажите `http://nginx` для прокси `/api`.
+
+Если при запуске `frontend` возникает ошибка `groupadd` или `useradd`, выбранный идентификатор уже занят в образе Node.js. В таком случае запустите Vite в отдельном терминале от своего пользователя.
+
+```bash
+docker compose run --rm --service-ports --user "$(id -u):$(id -g)" -e HOME=/tmp frontend npm run dev -- --host
+```
+
+## Загрузка и обновление данных
+
+Сначала загрузите справочник регионов, затем запустите один цикл сбора вакансий. Обе команды обращаются к hh.ru.
+
+```bash
+docker compose exec app php artisan parse-areas:run
+docker compose exec app php artisan parse-vacancy:run
+```
+
+При `ENABLE_HTML_PARSE=true` сборщик разбирает HTML-страницы вакансий и работодателей, при `false` использует API hh.ru. Справочник регионов всегда загружается через API.
+
+Сборщик последовательно проверяет номера вакансий, начиная с ID `1`. Каждый запуск продолжает с позиции, сохранённой в таблице `counters` для счётчика `vacancyId`. За один цикл обрабатывается только часть номеров, поэтому первые результаты могут быть архивными.
+
+Чтобы добавить собранные вакансии в поиск, запустите пакетную индексацию. Команда читает все вакансии из MySQL порциями по 1 000 записей.
+
+> **Важно.** При ошибке пакетной индексации команда может удалить текущий индекс. Если это произошло, создайте индекс заново, выполните полную индексацию и снова привяжите псевдоним. Используйте `--resume` только после штатной остановки, когда индекс и сохранённый прогресс остались на месте.
+
+```bash
+docker compose exec app php artisan elastic:batch-reindex-vacancies
+```
+
+Для регулярного сбора запустите планировщик в отдельном терминале.
+
+```bash
+docker compose exec app php artisan schedule:work
+```
+
+По [расписанию Laravel](app/Console/Kernel.php) сбор вакансий запускается каждую минуту, обновление регионов - ежедневно в 00:00 UTC. Индексация в расписание не входит.
+
+## API поиска
+
+`GET /api/vacancies` возвращает вакансии, варианты фильтров и справочники работодателей, регионов и стран. Например, так можно получить 20 неархивных вакансий со словом PHP в названии, начиная с последних публикаций.
+
+```bash
+curl -G 'http://localhost:8080/api/vacancies' \
+  --data-urlencode 'filters[name]=PHP' \
+  --data-urlencode 'filters[archived][]=0' \
+  --data-urlencode 'sort[0][field]=publishedAt' \
+  --data-urlencode 'sort[0][order]=desc' \
+  --data-urlencode 'limit=20'
+```
+
+| Параметр | Назначение                                                                                                                     |
+| --- |--------------------------------------------------------------------------------------------------------------------------------|
+| `filters[name]`, `filters[employerName]`, `filters[description]` | Поиск по названию вакансии, работодателю или сохранённому фрагменту описания. Минимум 3 символа.                               |
+| `filters[employerId][]`, `filters[areaId][]`, `filters[countryId][]` | Списки идентификаторов работодателей, регионов и стран.                                                                        |
+| `filters[salaryCurrency][]`, `filters[archived][]` | Валюты и архивный статус (`0` - вне архива, `1` - в архиве).                                                                   |
+| `filters[salaryFrom]`, `filters[salaryTo]` | Нижняя граница зарплаты не меньше указанной суммы, верхняя - не больше.                                                        |
+| `filters[publishedAt][0]`, `filters[publishedAt][1]` | Начало и конец периода в UTC. Передайте оба значения, оставив ненужную границу пустой.                                         |
+| `sort[0][field]`, `sort[0][order]` | Поле `id`, `name`, `salaryFrom`, `salaryTo` или `publishedAt` и направление `asc` или `desc`. По умолчанию - `id` по убыванию. |
+| `limit` | Размер страницы от 1 до 200 записей. По умолчанию - 100.                                                                       |
+
+Для первой страницы опустите `next`. Чтобы получить следующую, передайте элементы массива `pagination.next` как `next[]` в том же порядке, сохранив фильтры и сортировку. Когда `pagination.next` станет `null`, выборка закончена.
