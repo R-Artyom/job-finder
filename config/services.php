@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'sync' => [
+        'token' => env('SYNC_TOKEN'),
+    ],
+
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),
