@@ -12,11 +12,17 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // Запуск парсинга регионов
-        $schedule->command('parse-areas:run')->daily();
+        // * Запуск парсинга регионов по API job-finder-parser
+        $schedule->command('sync-areas:run')
+            ->timezone('Asia/Novosibirsk')
+            ->dailyAt('12:00')
+            ->withoutOverlapping();
 
-        // Запуск парсинга вакансии
-        $schedule->command('parse-vacancy:run')->everyMinute();
+//        // * Запуск парсинга регионов по API hh
+//        $schedule->command('parse-areas:run')->daily();
+
+//        // * Запуск парсинга вакансии
+//        $schedule->command('parse-vacancy:run')->everyMinute();
 
 //        // * Динамический режим нагрузки
 //        // Запуск основного парсинга вакансий

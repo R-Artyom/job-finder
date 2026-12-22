@@ -1,5 +1,7 @@
 <?php
 
+$syncPrefix = '/api/v1/sync';
+
 return [
 
     /*
@@ -36,6 +38,14 @@ return [
         'username' => env('ELASTICSEARCH_USERNAME'),
         'password' => env('ELASTICSEARCH_PASSWORD'),
         'ca_bundle' => env('ELASTICSEARCH_CA_BUNDLE'),
+    ],
+
+    'sync' => [
+        'url' => env('SYNC_URL'),
+        'token' => env('SYNC_TOKEN'),
+        'endpoints' => [
+            'regions' => $syncPrefix.'/regions',
+        ],
     ],
 
 ];

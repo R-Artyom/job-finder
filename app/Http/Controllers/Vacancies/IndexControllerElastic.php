@@ -7,6 +7,7 @@ use App\Models\Counter;
 use App\Models\Vacancy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use App\DTO\Vacancies\SearchDTO;
@@ -80,6 +81,14 @@ class IndexControllerElastic extends Controller
         }
         // Проверенные данные
         $validated = $validator->validated();
+
+        // IP клиента
+        $routeAction = get_class($this);
+        Log::debug("---");
+        Log::debug("{$routeAction} Запрос вакансий:", [
+            'ip' => $this->get_client_ip(),
+            'request' => $validated,
+        ]);
 
         // * Параметры пагинации
         // Предельное количество возвращаемых данных
@@ -189,5 +198,36 @@ class IndexControllerElastic extends Controller
             'lastElementId' => $lastElementId,
             'filteredElementsCount' => $result->totalCount,
         ];
+    }
+
+    function get_client_ip()
+    {
+        $request = request();
+
+        // Проверяем заголовки прокси в порядке приоритета
+        $headers = [
+            'HTTP_X_FORWARDED_FOR',
+            'HTTP_X_FORWARDED',
+            'HTTP_X_CLUSTER_CLIENT_IP',
+            'HTTP_FORWARDED_FOR',
+            'HTTP_FORWARDED',
+            'HTTP_CLIENT_IP',
+            'HTTP_X_REAL_IP',
+        ];
+
+        foreach ($headers as $header) {
+            if ($ip = $request->server($header)) {
+                // Берем первый IP из списка (реальный IP клиента)
+                $ips = explode(',', $ip);
+                $clientIp = trim($ips[0]);
+
+                // Фильтруем приватные IP если нужно
+                if (filter_var($clientIp, FILTER_VALIDATE_IP)) {
+                    return $clientIp;
+                }
+            }
+        }
+
+        return $request->ip();
     }
 }
