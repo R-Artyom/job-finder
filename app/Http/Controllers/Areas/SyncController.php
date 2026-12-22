@@ -18,7 +18,9 @@ class SyncController extends Controller
                 'name',
                 'parent_id',
                 'country_id',
-                'utc_offset'
+                'utc_offset',
+                'created_at',
+                'updated_at',
             ])
         );
     }
