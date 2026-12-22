@@ -26,20 +26,7 @@ class SyncController extends Controller
             ->where('id', '>=', (int) $params['from_id'])
             ->orderBy('id')
             ->limit($params['limit'] ?? 1000)
-            ->get([
-                'id',
-                'name',
-                'area_id',
-                'description',
-                'employer_id',
-                'salary_from',
-                'salary_to',
-                'salary_currency',
-                'archived',
-                'published_at',
-                'created_at',
-                'updated_at',
-            ]);
+            ->get();
 
         $employerIds = $vacancies
             ->pluck('employer_id')
@@ -48,15 +35,7 @@ class SyncController extends Controller
         $employers = $employerIds->isEmpty() ? [] : DB::table('employers')
             ->whereIn('id', $employerIds)
             ->orderBy('id')
-            ->get([
-                'id',
-                'name',
-                'area_id',
-                'site_url',
-                'logo_path',
-                'created_at',
-                'updated_at',
-            ]);
+            ->get();
 
         return response()->json([
             'vacancies' => $vacancies,

@@ -13,15 +13,7 @@ class SyncController extends Controller
         return response()->json(
             DB::table('areas')
             ->orderBy('id')
-            ->get([
-                'id',
-                'name',
-                'parent_id',
-                'country_id',
-                'utc_offset',
-                'created_at',
-                'updated_at',
-            ])
+            ->get()
         );
     }
 }
