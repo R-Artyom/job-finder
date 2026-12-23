@@ -32,6 +32,32 @@
 
         <h1 class="text-2xl font-bold mb-4">Список вакансий</h1>
 
+        <!-- Поиск запускается только при вставке ссылки hh.ru -->
+        <div class="mb-4 flex flex-wrap items-center gap-3 text-sm">
+            <div class="flex w-full flex-col justify-between gap-2 sm:flex-row">
+                <input
+                    v-model="hhLink"
+                    type="text"
+                    inputmode="url"
+                    aria-label="Ссылка на вакансию или работодателя hh.ru"
+                    placeholder="Вставьте ссылку на вакансию или работодателя hh.ru"
+                    class="min-w-0 flex-1 rounded-none border border-gray-400 px-3 py-2 focus:border-orange-700 focus:outline-none sm:max-w-[500px]"
+                    @input="hhLinkError = false"
+                    @paste.prevent="openHhLink"
+                />
+                <!-- Сброс доступен, если к списку применён хотя бы один фильтр -->
+                <button v-if="hasAppliedFilters" type="button" class="inline-flex items-center justify-center gap-2 rounded-none bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800" @click="resetFilters">
+                    <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M3 3l10 10M13 3L3 13"/>
+                    </svg>
+                    Сбросить фильтры
+                </button>
+            </div>
+            <p v-if="hhLinkError" role="alert" class="w-full text-red-600">
+                Проверьте ссылку. Подойдут ссылки вида hh.ru/vacancy/123 или hh.ru/employer/123.
+            </p>
+        </div>
+
         <table class="min-w-full border border-gray-400 border-collapse text-sm">
             <thead class="bg-gray-100">
                 <tr>
@@ -346,6 +372,11 @@
                 areas: {},
                 // Страны
                 countries: {},
+                // Вставленная ссылка hh.ru и признак ошибки при её разборе
+                hhLink: '',
+                hhLinkError: false,
+                // Наличие фильтров в последнем успешном запросе
+                hasAppliedFilters: false,
                 // Фильтр по названию вакансии
                 nameFilter: '',
                 // Фильтр по названию работодателя
@@ -359,6 +390,8 @@
                 // Фасеты
                 filterOptions: {},
                 selectedFilters: {
+                    // ID вакансии из ссылки hh.ru
+                    vacancyId: [],
                     employerId: [],
                     areaId: [],
                     countryId: [],
@@ -377,11 +410,10 @@
         },
 
         mounted() {
+            // Восстанавливаем фильтры по ID из адреса страницы до первой загрузки списка
             const params = new URLSearchParams(window.location.search);
-            // Чтение employerId из URL
-            const employerIds = params.getAll('filters[employerId][]');
-            if (employerIds.length) {
-                this.selectedFilters.employerId = employerIds.map(id => Number(id));
+            for (const key of ['vacancyId', 'employerId']) {
+                this.selectedFilters[key] = params.getAll(`filters[${key}][]`).map(Number);
             }
 
             this.getVacancies(true);
@@ -417,6 +449,26 @@
         },
 
         methods: {
+            openHhLink(event) {
+                this.hhLink = event.clipboardData.getData('text/plain');
+                this.hhLinkError = false;
+                // Извлекаем тип страницы и ID. Региональный поддомен и параметры ссылки необязательны.
+                const match = this.hhLink.trim().match(/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*hh\.ru\/(vacancy|employer)\/([1-9]\d*)\/?(?:[?#].*)?$/i);
+                if (!match || !Number.isSafeInteger(Number(match[2]))) {
+                    this.hhLinkError = true;
+                    return;
+                }
+
+                // Открываем список только с фильтром vacancyId или employerId
+                const [, type, id] = match;
+                window.location.assign(`/vacancies?filters[${type.toLowerCase()}Id][]=${id}`);
+            },
+
+            resetFilters() {
+                // Переход без параметров URL также очищает поля фильтрации в таблице
+                window.location.assign('/vacancies');
+            },
+
             getVacancies(reset = false) {
                 // Защиты от повторного вызова (IntersectionObserver может вызывать callback несколько раз, пока элемент в зоне)
                 if (this.loading || this.isLoadingMore) {
@@ -460,6 +512,11 @@
                             employerName: this.employerNameFilter || undefined,
 
                             // Фильтры по значению
+                            // Пустой список ID не передаём в API
+                            vacancyId: this.selectedFilters.vacancyId.length
+                                ? this.selectedFilters.vacancyId
+                                : undefined,
+
                             employerId: this.selectedFilters.employerId.length
                                 ? this.selectedFilters.employerId
                                 : undefined,
@@ -492,6 +549,8 @@
                 })
                 .then(res => {
                     const data = res.data.data;
+                    // Пока пользователь редактирует поля, видимость кнопки определяет отправленный запрос
+                    this.hasAppliedFilters = Object.values(res.config.params.filters).some(value => value !== undefined);
 
                     // Добавляем данные новой страницы, а не перезаписываем
                     this.vacancies.push(...data);
