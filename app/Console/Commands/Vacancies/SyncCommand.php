@@ -104,8 +104,16 @@ class SyncCommand extends Command
                 DB::table('employers')
                     ->insert(array_diff_key($employers, $existing->all()));
             }
-            DB::table('vacancies')
-                ->upsert($vacancies, ['id']);
+            if ($vacancies) {
+                DB::table('vacancies')
+                    ->upsert($vacancies, ['id']);
+
+                // Начинаем индексацию с первой новой партии, сохраняя позицию до сдвига vacancyId.
+                Counter::query()->firstOrCreate(
+                    ['name' => 'elasticVacancyId'],
+                    ['value' => $fromId]
+                );
+            }
 
             $counter->value = $nextId;
             $counter->limit = $limit;

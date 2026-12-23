@@ -17,6 +17,10 @@ class Kernel extends ConsoleKernel
             ->everyMinute()
             ->withoutOverlapping(10);
 
+        $schedule->command('elastic:sync-vacancies')
+            ->everyMinute()
+            ->withoutOverlapping(10);
+
         // * Запуск синхронизации регионов через сервер job-finder-parser
         $schedule->command('sync-areas:run')
             ->timezone('Asia/Novosibirsk')

@@ -58,49 +58,7 @@ class BatchReindexVacancies extends Command
         try {
             while (!$this->shouldStop) {
                 // Получение следующего пакета вакансий
-                $vacancies = Vacancy::query()
-                    ->leftJoin('employers', 'employers.id', 'vacancies.employer_id')
-                    ->leftJoin('areas', 'areas.id', 'vacancies.area_id')
-                    ->select(
-                        // № вакансии
-                        'vacancies.id',
-
-                        // * "in" - фильтр по значению
-                        // Id работодателя
-                        'vacancies.employer_id',
-                        // Id региона
-                        'vacancies.area_id',
-                        // Валюта
-                        'vacancies.salary_currency',
-                        // В архиве
-                        'vacancies.archived',
-                        // Id страны
-                        'areas.country_id as countryId',
-
-                        // * "like" - фильтр по шаблону
-                        // Название вакансии
-                        'vacancies.name',
-                        // Описание вакансии
-                        'vacancies.description',
-                        // Название работодателя
-                        'employers.name as employerName',
-
-                        // * "from" - фильтр "От"
-                        // ЗП от
-                        'vacancies.salary_from',
-
-                        // * "to" - фильтр "До"
-                        // ЗП до
-                        'vacancies.salary_to',
-
-                        // * "date" - фильтр по дате
-                        // Опубликовано
-                        'vacancies.published_at',
-                        // Создано
-                        'vacancies.created_at',
-                        // Обновлено
-                        'vacancies.updated_at',
-                    )
+                $vacancies = Vacancy::query()->forIndexing()
                     ->where('vacancies.id', '>', $this->lastId)
                     ->orderBy('vacancies.id')
                     ->limit($this->bulkSize)
@@ -112,7 +70,7 @@ class BatchReindexVacancies extends Command
                 }
 
                 // Индексация пакета
-                $indexer->bulkIndex($vacancies,Index::VACANCIES_CURRENT);
+                $indexer->bulkIndex($vacancies, Index::VACANCIES_CURRENT);
 
                 // Обновление прогресса
                 $this->lastId = $vacancies->last()->id;

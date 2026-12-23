@@ -3,6 +3,7 @@
 namespace App\Elastic\Services;
 
 use App\Elastic\ElasticClient;
+use App\Elastic\Index;
 use App\Models\Vacancy;
 use Carbon\Carbon;
 use Elastic\Elasticsearch\Client;
@@ -71,6 +72,8 @@ class VacancyIndexer
         // Выполнить массовую индексацию вакансий
         $response = $this->client->bulk([
             'body' => $body,
+            // Если псевдоним vacancies отсутствует, запрещаем Elasticsearch создать одноимённый физический индекс
+            'require_alias' => $index === Index::VACANCIES,
         ]);
 
         // Обработка ошибок, если есть
