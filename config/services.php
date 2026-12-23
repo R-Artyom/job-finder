@@ -45,6 +45,8 @@ return [
         'token' => env('SYNC_TOKEN'),
         'endpoints' => [
             'regions' => $syncPrefix.'/regions',
+            'vacancy_counter' => $syncPrefix.'/vacancy-counter',
+            'vacancies' => $syncPrefix.'/vacancies',
         ],
     ],
 
