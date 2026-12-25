@@ -30,7 +30,19 @@
             </span>
         </div>
 
-        <h1 class="text-2xl font-bold mb-4">Список вакансий</h1>
+        <h1 class="mb-4">
+            <template v-if="pageHeading.label">
+                <span class="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {{ pageHeading.label }}
+                </span>
+                <span class="block text-2xl font-bold leading-tight text-gray-900">
+                    {{ pageHeading.name }}
+                </span>
+            </template>
+            <span v-else class="block text-2xl font-bold leading-tight text-gray-900">
+                {{ pageHeading.name }}
+            </span>
+        </h1>
 
         <!-- Поиск запускается только при вставке ссылки hh.ru -->
         <div class="mb-4 flex flex-wrap items-center gap-3 text-sm">
@@ -360,6 +372,33 @@
 
         components: {
             FacetDropdown
+        },
+
+        computed: {
+            pageHeading() {
+                // Сначала проверяем вакансию: её название приходит в строке списка после загрузки.
+                const vacancyId = this.selectedFilters.vacancyId[0];
+                if (vacancyId) {
+                    const vacancy = this.vacancies.find(item => item.id === vacancyId);
+                    return {
+                        label: 'Вакансия',
+                        // Пока ответ API не получен, показываем ID из ссылки.
+                        name: vacancy ? this.cleanAllHtml(vacancy.name) : `№ ${vacancyId}`,
+                    };
+                }
+
+                // Название работодателя загружается в словарь работодателей вместе с вакансиями.
+                const employerId = this.selectedFilters.employerId[0];
+                if (employerId) {
+                    const employerName = this.employers[employerId]?.name;
+                    return {
+                        label: 'Работодатель',
+                        name: employerName || `№ ${employerId}`,
+                    };
+                }
+
+                return { label: null, name: 'Список вакансий' };
+            },
         },
 
         data() {
