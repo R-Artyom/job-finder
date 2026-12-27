@@ -11,23 +11,38 @@
             </div>
         </div>
 
-        <!-- № последней вакансии -->
-        <div
-            v-if="lastElementId"
-            title="Максимальный ID вакансии в базе"
-            class="fixed top-4 right-4 z-40 bg-white/90 backdrop-blur border border-orange-700 rounded-lg px-4 py-2 shadow text-sm text-gray-700 flex items-center gap-2"
-        >
-            <span class="text-gray-400">№ последней вакансии:</span>
-            <span class="font-semibold text-orange-700">
-                <a
-                    :href="`https://hh.ru/vacancy/${lastElementId}`"
-                    target="_blank"
-                    class="hover:underline"
-                    title="Открыть вакансию на hh.ru"
-                >
-                    {{ lastElementId.toLocaleString('ru-RU') }}
-                </a>
-            </span>
+        <!-- Счётчики вакансий -->
+        <div v-if="filteredElementsCount !== null || lastElementId" class="fixed top-4 right-4 z-40 flex flex-wrap justify-end gap-2">
+            <!-- Показано вакансий из подходящих -->
+            <div
+                v-if="filteredElementsCount !== null"
+                :title="`Загружено ${vacancies.length} из ${filteredElementsCount} вакансий, подходящих под текущий поиск`"
+                class="bg-white/90 backdrop-blur border border-orange-700 rounded-lg px-4 py-2 shadow text-sm text-gray-700 flex items-center gap-2"
+            >
+                <span class="text-gray-400">Показано</span>
+                <span class="font-semibold text-orange-700">{{ vacancies.length.toLocaleString('ru-RU') }}</span>
+                <span class="text-gray-400">из</span>
+                <span class="font-semibold text-orange-700">{{ filteredElementsCount.toLocaleString('ru-RU') }}</span>
+            </div>
+
+            <!-- № последней вакансии -->
+            <div
+                v-if="lastElementId"
+                title="Максимальный ID вакансии в базе"
+                class="bg-white/90 backdrop-blur border border-orange-700 rounded-lg px-4 py-2 shadow text-sm text-gray-700 flex items-center gap-2"
+            >
+                <span class="text-gray-400">№ последней вакансии:</span>
+                <span class="font-semibold text-orange-700">
+                    <a
+                        :href="`https://hh.ru/vacancy/${lastElementId}`"
+                        target="_blank"
+                        class="hover:underline"
+                        title="Открыть вакансию на hh.ru"
+                    >
+                        {{ lastElementId.toLocaleString('ru-RU') }}
+                    </a>
+                </span>
+            </div>
         </div>
 
         <h1 class="mb-4">
@@ -486,6 +501,8 @@
                 },
                 // Id последней вакансии
                 lastElementId: null,
+                // Общее число вакансий, подходящих под текущий поиск
+                filteredElementsCount: null,
                 // Опубликовано (разделено на дату и время)
                 publishedFromDate: '',
                 publishedFromTime: '00:00',
@@ -572,6 +589,7 @@
                 if (reset) {
                     this.vacancies = [];
                     this.next = null;
+                    this.filteredElementsCount = null;
                 // Если это непервый запрос и больше страниц нет — дальше грузить нельзя
                 } else if (this.next === null) {
                     return;
@@ -662,6 +680,7 @@
 
                     // Флаг конца данных
                     this.next = res.data.pagination?.next ?? null;
+                    this.filteredElementsCount = res.data.filteredElementsCount ?? 0;
 
                     // Если страницы ещё есть — снова включаем observer
                     if (this.next !== null) {

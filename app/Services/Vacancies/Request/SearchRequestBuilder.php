@@ -22,6 +22,8 @@ class SearchRequestBuilder
                 'query' => $this->queryBuilder->build($dto->filters),
                 'sort' => $this->sortBuilder->build($dto->sort),
                 'size' => $dto->limit,
+                // Точно считать все совпадения, в том числе при количестве больше 10 000. Влияет на скорость выполнения запроса
+                'track_total_hits' => true,
             ],
         ];
 
