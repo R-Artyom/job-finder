@@ -23,6 +23,11 @@ class IndexController extends Controller
     // "from" - фильтр "От"
     // "to" - фильтр "До"
     const FILTERS_FORMAT = [
+        // Вакансия
+        'vacancyId' => [
+            'type' => 'in',
+            'column' => 'vacancies.id',
+        ],
         // Работодатель
         'employerId' => [
             'type' => 'in',
@@ -104,6 +109,9 @@ class IndexController extends Controller
 
             // * Фильтры с опциями:
             'filters' => 'array|min:1',
+            // Вакансия
+            'filters.vacancyId' => 'array|min:1',
+            'filters.vacancyId.*' => 'distinct|integer|min:1',
             // Работодатель
             'filters.employerId' => 'array',
             'filters.employerId.*' => 'nullable|distinct|integer',
