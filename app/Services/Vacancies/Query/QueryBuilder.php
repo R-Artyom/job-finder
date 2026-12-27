@@ -17,6 +17,7 @@ class QueryBuilder
         ];
 
         // * "in" - фильтр по значению
+        $this->addVacancyIdFilter($query, $filters);
         $this->addEmployerIdFilter($query, $filters);
         $this->addAreaIdFilter($query, $filters);
         $this->addSalaryCurrencyFilter($query, $filters);
@@ -35,6 +36,18 @@ class QueryBuilder
         $this->addCreatedAtFilter($query, $filters);
 
         return $query;
+    }
+
+    private function addVacancyIdFilter(array &$query, array $filters): void
+    {
+        // Id вакансии
+        if (!empty($filters['vacancyId'])) {
+            $query['bool']['filter'][] = [
+                'terms' => [
+                    'id' => $filters['vacancyId'],
+                ],
+            ];
+        }
     }
 
     private function addEmployerIdFilter(array &$query, array $filters): void
