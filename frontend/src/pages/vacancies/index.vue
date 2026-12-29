@@ -94,65 +94,15 @@
                         </span>
                     </th>
                     <th class="border border-gray-400 px-1 py-2 w-70">
-                        <div class="flex flex-col gap-1">
-                            <span class="cursor-pointer select-none items-center gap-1" @click="toggleSort('name')">
-                                Название
-                                <span class="text-orange-700 font-bold text-xs text-center">{{ sortIconName }}</span>
-                            </span>
-                            <input
-                                type="text"
-                                v-model="nameFilter"
-                                @keyup.enter="getVacancies(true)"
-                                placeholder="Поиск по названию"
-                                class="text-xs text-orange-700 placeholder-gray-400 bg-white border border-transparent focus:border-orange-700 focus:outline-none px-1 py-0.5"
-                            />
-                        </div>
+                        <span class="cursor-pointer select-none" @click="toggleSort('name')">
+                            Название
+                            <span class="text-orange-700 font-bold text-xs">{{ sortIconName }}</span>
+                        </span>
                     </th>
-                    <th class="border border-gray-400 px-1 py-2 w-56">
-                        <div class="flex flex-col gap-1">
-                            <span>Работодатель</span>
-                            <input
-                                type="text"
-                                v-model="employerNameFilter"
-                                @keyup.enter="getVacancies(true)"
-                                placeholder="Поиск по работодателю"
-                                class="text-xs text-orange-700 placeholder-gray-400 bg-white border border-transparent focus:border-orange-700 focus:outline-none px-1 py-0.5"
-                            />
-                            <FacetDropdown
-                                v-if="hasFacet('employerId')"
-                                v-model="selectedFilters.employerId"
-                                :options="filterOptions.employerId"
-                                :dictionary="employers"
-                                placeholder="Работодатель"
-                                @change="applyFilters"
-                            />
-                        </div>
-                    </th>
+                    <th class="border border-gray-400 px-1 py-2 w-56">Работодатель</th>
                     <th class="border border-gray-400 px-1 py-2 w-56">Сайт</th>
-                    <th class="border border-gray-400 px-1 py-2 w-26">
-                        <span>Регион</span>
-                        <FacetDropdown
-                            v-if="hasFacet('areaId')"
-                            v-model="selectedFilters.areaId"
-                            wide
-                            :options="filterOptions.areaId"
-                            :dictionary="areas"
-                            placeholder="Регион"
-                            @change="applyFilters"
-                        />
-                    </th>
-                    <th class="border border-gray-400 px-1 py-2 w-26">
-                        <span>Страна</span>
-                        <FacetDropdown
-                            v-if="hasFacet('countryId')"
-                            v-model="selectedFilters.countryId"
-                            wide
-                            :options="filterOptions.countryId"
-                            :dictionary="countries"
-                            placeholder="Страна"
-                            @change="applyFilters"
-                        />
-                    </th>
+                    <th class="border border-gray-400 px-1 py-2 w-26">Регион</th>
+                    <th class="border border-gray-400 px-1 py-2 w-26">Страна</th>
                     <th class="border border-gray-400 px-1 py-2 w-72">Описание</th>
                     <th class="border border-gray-400 px-1 py-2 w-18">
                         <span class="flex items-center justify-center gap-1 cursor-pointer select-none" @click="toggleSort('salaryFrom')">
@@ -166,8 +116,80 @@
                             <span class="text-orange-700 font-bold text-xs text-center">{{ sortIconSalaryTo }}</span>
                         </span>
                     </th>
-                    <th class="border border-gray-400 px-1 py-2 w-18">
-                        <span>Валюта</span>
+                    <th class="border border-gray-400 px-1 py-2 w-18">Валюта</th>
+                    <th class="border border-gray-400 px-1 py-2 w-18">В архиве</th>
+                    <th class="border border-gray-400 px-1 py-2 w-32">
+                        <span class="cursor-pointer select-none" @click="toggleSort('publishedAt')">
+                            Опубликовано
+                            <span class="text-orange-700 font-bold text-xs">{{ sortIconPublishedAt }}</span>
+                        </span>
+                    </th>
+                    <th class="border border-gray-400 px-1 py-2 w-32">
+                        <span class="cursor-pointer select-none" @click="toggleSort('createdAt')">
+                            Создано
+                            <span class="text-orange-700 font-bold text-xs">{{ sortIconCreatedAt }}</span>
+                        </span>
+                    </th>
+                </tr>
+                <tr class="bg-white">
+                    <td class="border border-gray-400 px-1 py-2"></td>
+                    <td class="border border-gray-400 px-1 py-2">
+                        <input
+                            type="text"
+                            v-model="nameFilter"
+                            @keyup.enter="getVacancies(true)"
+                            placeholder="Поиск по названию"
+                            aria-label="Фильтр по названию"
+                            class="w-full min-w-0 text-xs text-orange-700 placeholder-gray-400 bg-white border border-transparent focus:border-orange-700 focus:outline-none px-1 py-0.5"
+                        />
+                    </td>
+                    <td class="border border-gray-400 px-1 py-2">
+                        <div class="flex flex-col gap-1">
+                            <input
+                                type="text"
+                                v-model="employerNameFilter"
+                                @keyup.enter="getVacancies(true)"
+                                placeholder="Поиск по работодателю"
+                                aria-label="Фильтр по работодателю"
+                                class="w-full min-w-0 text-xs text-orange-700 placeholder-gray-400 bg-white border border-transparent focus:border-orange-700 focus:outline-none px-1 py-0.5"
+                            />
+                            <FacetDropdown
+                                v-if="hasFacet('employerId')"
+                                v-model="selectedFilters.employerId"
+                                :options="filterOptions.employerId"
+                                :dictionary="employers"
+                                placeholder="Работодатель"
+                                @change="applyFilters"
+                            />
+                        </div>
+                    </td>
+                    <td class="border border-gray-400 px-1 py-2"></td>
+                    <td class="border border-gray-400 px-1 py-2">
+                        <FacetDropdown
+                            v-if="hasFacet('areaId')"
+                            v-model="selectedFilters.areaId"
+                            wide
+                            :options="filterOptions.areaId"
+                            :dictionary="areas"
+                            placeholder="Регион"
+                            @change="applyFilters"
+                        />
+                    </td>
+                    <td class="border border-gray-400 px-1 py-2">
+                        <FacetDropdown
+                            v-if="hasFacet('countryId')"
+                            v-model="selectedFilters.countryId"
+                            wide
+                            :options="filterOptions.countryId"
+                            :dictionary="countries"
+                            placeholder="Страна"
+                            @change="applyFilters"
+                        />
+                    </td>
+                    <td class="border border-gray-400 px-1 py-2"></td>
+                    <td class="border border-gray-400 px-1 py-2"></td>
+                    <td class="border border-gray-400 px-1 py-2"></td>
+                    <td class="border border-gray-400 px-1 py-2">
                         <FacetDropdown
                             v-if="hasFacet('salaryCurrency')"
                             v-model="selectedFilters.salaryCurrency"
@@ -176,9 +198,8 @@
                             placeholder="Валюта"
                             @change="applyFilters"
                         />
-                    </th>
-                    <th class="border border-gray-400 px-1 py-2 w-18">
-                        <span>В архиве</span>
+                    </td>
+                    <td class="border border-gray-400 px-1 py-2">
                         <FacetDropdown
                             v-if="hasFacet('archived')"
                             v-model="selectedFilters.archived"
@@ -189,95 +210,33 @@
                             placeholder="В архиве"
                             @change="applyFilters"
                         />
-                    </th>
-                    <th class="border border-gray-400 px-1 py-2 w-32">
+                    </td>
+                    <td class="border border-gray-400 px-1 py-2">
                         <div class="flex flex-col gap-1">
-                        <span class="cursor-pointer select-none items-center gap-1" @click="toggleSort('publishedAt')">
-                            Опубликовано
-                            <span class="text-orange-700 font-bold text-xs text-center">{{ sortIconPublishedAt }}</span>
-                        </span>
                             <div class="flex gap-1">
-                                <input
-                                    type="date"
-                                    v-model="publishedFromDate"
-                                    :class="[
-                                        'text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1',
-                                        publishedFromDate
-                                            ? 'text-orange-700'
-                                            : 'text-gray-400',
-                                        publishedDateError
-                                            ? 'border-red-600 focus:border-red-600'
-                                            : 'border-transparent focus:border-orange-700'
-                                    ]"
-                                    @change="onPublishedFromChange"
-                                />
-                                <input
-                                    type="time"
-                                    v-model="publishedFromTime"
-                                    :class="[
-                                        'text-xs bg-white border px-1 py-0.5 focus:outline-none w-13',
-                                        publishedFromDate
-                                            ? 'text-orange-700'
-                                            : 'text-gray-400',
-                                        publishedDateError
-                                            ? 'border-red-600 focus:border-red-600'
-                                            : 'border-transparent focus:border-orange-700'
-                                    ]"
-                                    @change="onPublishedFromTimeChange"
-                                />
+                                <input type="date" v-model="publishedFromDate" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', publishedFromDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано с: дата" @change="onPublishedFromChange" />
+                                <input type="time" v-model="publishedFromTime" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', publishedFromDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано с: время" @change="onPublishedFromTimeChange" />
                             </div>
-                            <div class="flex gap-1 mt-1">
-                                <input
-                                    type="date"
-                                    v-model="publishedToDate"
-                                    :class="[
-                                        'text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1',
-                                        publishedToDate
-                                            ? 'text-orange-700'
-                                            : 'text-gray-400',
-                                        publishedDateError
-                                            ? 'border-red-600 focus:border-red-600'
-                                            : 'border-transparent focus:border-orange-700'
-                                    ]"
-                                    @change="onPublishedToChange"
-                                />
-                                <input
-                                    type="time"
-                                    v-model="publishedToTime"
-                                    :class="[
-                                        'text-xs bg-white border px-1 py-0.5 focus:outline-none w-13',
-                                        publishedToDate
-                                            ? 'text-orange-700'
-                                            : 'text-gray-400',
-                                        publishedDateError
-                                            ? 'border-red-600 focus:border-red-600'
-                                            : 'border-transparent focus:border-orange-700'
-                                    ]"
-                                    @change="onPublishedToTimeChange"
-                                />
+                            <div class="flex gap-1">
+                                <input type="date" v-model="publishedToDate" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', publishedToDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано по: дата" @change="onPublishedToChange" />
+                                <input type="time" v-model="publishedToTime" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', publishedToDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано по: время" @change="onPublishedToTimeChange" />
                             </div>
-                            <p v-if="publishedDateError" class="text-xs text-red-600 leading-tight">
-                                {{ publishedDateError }}
-                            </p>
+                            <p v-if="publishedDateError" class="text-xs text-red-600 leading-tight">{{ publishedDateError }}</p>
                         </div>
-                    </th>
-                    <th class="border border-gray-400 px-1 py-2 w-32">
+                    </td>
+                    <td class="border border-gray-400 px-1 py-2">
                         <div class="flex flex-col gap-1">
-                            <span class="cursor-pointer select-none items-center gap-1" @click="toggleSort('createdAt')">
-                                Создано
-                                <span class="text-orange-700 font-bold text-xs text-center">{{ sortIconCreatedAt }}</span>
-                            </span>
                             <div class="flex gap-1">
-                                <input type="date" v-model="createdFromDate" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedFromChange" />
-                                <input type="time" v-model="createdFromTime" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedFromTimeChange" />
+                                <input type="date" v-model="createdFromDate" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано с: дата" @change="onCreatedFromChange" />
+                                <input type="time" v-model="createdFromTime" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано с: время" @change="onCreatedFromTimeChange" />
                             </div>
-                            <div class="flex gap-1 mt-1">
-                                <input type="date" v-model="createdToDate" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedToChange" />
-                                <input type="time" v-model="createdToTime" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedToTimeChange" />
+                            <div class="flex gap-1">
+                                <input type="date" v-model="createdToDate" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано по: дата" @change="onCreatedToChange" />
+                                <input type="time" v-model="createdToTime" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано по: время" @change="onCreatedToTimeChange" />
                             </div>
                             <p v-if="createdDateError" class="text-xs text-red-600 leading-tight">{{ createdDateError }}</p>
                         </div>
-                    </th>
+                    </td>
                 </tr>
             </thead>
             <tbody>
