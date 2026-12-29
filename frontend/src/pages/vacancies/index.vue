@@ -263,7 +263,10 @@
                     </th>
                     <th class="border border-gray-400 px-1 py-2 w-32">
                         <div class="flex flex-col gap-1">
-                            <span>Создано</span>
+                            <span class="cursor-pointer select-none items-center gap-1" @click="toggleSort('createdAt')">
+                                Создано
+                                <span class="text-orange-700 font-bold text-xs text-center">{{ sortIconCreatedAt }}</span>
+                            </span>
                             <div class="flex gap-1">
                                 <input type="date" v-model="createdFromDate" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedFromChange" />
                                 <input type="time" v-model="createdFromTime" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedFromTimeChange" />
@@ -472,6 +475,10 @@
             },
             sortIconPublishedAt() {
                 const s = this.sort.find(s => s.field === 'publishedAt');
+                return s ? (s.order === 'asc' ? '↑' : '↓') : '↕';
+            },
+            sortIconCreatedAt() {
+                const s = this.sort.find(s => s.field === 'createdAt');
                 return s ? (s.order === 'asc' ? '↑' : '↓') : '↕';
             },
         },
