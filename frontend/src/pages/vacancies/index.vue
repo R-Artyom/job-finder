@@ -131,7 +131,7 @@
                         </span>
                     </th>
                 </tr>
-                <tr class="bg-white">
+                <tr>
                     <td class="border border-gray-400 px-1 py-2"></td>
                     <td class="border border-gray-400 px-1 py-2">
                         <input
