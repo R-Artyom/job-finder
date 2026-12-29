@@ -117,7 +117,7 @@
                         </span>
                     </th>
                     <th class="border border-gray-400 px-1 py-2 w-18">Валюта</th>
-                    <th class="border border-gray-400 px-1 py-2 w-18">В архиве</th>
+                    <th class="border border-gray-400 px-1 py-2 w-22">В архиве</th>
                     <th class="border border-gray-400 px-1 py-2 w-32">
                         <span class="cursor-pointer select-none" @click="toggleSort('publishedAt')">
                             Опубликовано
@@ -242,7 +242,7 @@
             <tbody>
                 <tr v-for="vacancy in vacancies" :key="vacancy.id" class="hover:bg-gray-50">
                     <td class="border border-gray-400 px-1 py-2 text-center">{{ vacancy.id.toLocaleString('ru-RU') }}</td>
-                    <td class="border border-gray-400 px-1 py-2 max-w-0">
+                    <td class="border border-gray-400 px-1 py-2 max-w-48">
                         <div class="flex items-center gap-1 overflow-hidden">
                             <a
                                 :href="`https://hh.ru/vacancy/${vacancy.id}`"
@@ -255,7 +255,7 @@
                             <div class="truncate whitespace-nowrap overflow-hidden" v-html="cleanHtml(vacancy.name)" :title="cleanAllHtml(vacancy.name)"></div>
                         </div>
                     </td>
-                    <td class="border border-gray-400 px-1 py-2 max-w-0">
+                    <td class="border border-gray-400 px-1 py-2 max-w-48">
                         <div class="flex items-center gap-1 overflow-hidden">
                             <a
                                 v-if="vacancy.employerId"
@@ -281,7 +281,7 @@
                             <span v-else>—</span>
                         </div>
                     </td>
-                    <td class="border border-gray-400 px-1 py-0 max-w-0 align-middle overflow-visible">
+                    <td class="border border-gray-400 px-1 py-0 max-w-48 align-middle overflow-visible">
                         <div class="flex items-center gap-1 h-full group">
                             <!-- Есть siteUrl -->
                             <template v-if="employers[vacancy.employerId]?.siteUrl">
@@ -321,23 +321,23 @@
                         </div>
                     </td>
 
-                    <td class="border border-gray-400 px-1 py-2 max-w-0">
+                    <td class="border border-gray-400 px-1 py-2 max-w-32">
                         <div class="truncate whitespace-nowrap overflow-hidden" :title="areas[vacancy.areaId]?.name ?? '—' ">
                             {{ areas[vacancy.areaId]?.name ?? '—' }}
                         </div>
                     </td>
-                    <td class="border border-gray-400 px-1 py-2 max-w-0">
+                    <td class="border border-gray-400 px-1 py-2 max-w-32">
                         <div class="truncate whitespace-nowrap overflow-hidden" :title="countries[vacancy.countryId]?.name ?? '—' ">
                             {{ countries[vacancy.countryId]?.name ?? '—' }}
                         </div>
                     </td>
-                    <td class="border border-gray-400 px-1 py-2 max-w-0">
+                    <td class="border border-gray-400 px-1 py-2 max-w-32">
                         <div class="truncate whitespace-nowrap overflow-hidden" v-html="cleanHtml(vacancy.description)" :title="cleanAllHtml(vacancy.description)"></div>
                     </td>
                     <td class="border border-gray-400 px-1 py-2 text-center">{{ vacancy.salaryFrom ?? '—' }}</td>
                     <td class="border border-gray-400 px-1 py-2 text-center">{{ vacancy.salaryTo ?? '—' }}</td>
                     <td class="border border-gray-400 px-1 py-2 text-center">{{ vacancy.salaryCurrency ?? '—' }}</td>
-                    <td class="border border-gray-400 px-1 py-2 text-center">
+                    <td class="border border-gray-400 px-1 py-2 text-center min-w-22">
                         <span :class="vacancy.archived ? 'text-orange-800' : 'text-green-600'"> {{ vacancy.archived ? 'Да' : 'Нет' }}</span>
                     </td>
                     <td class="border border-gray-400 px-1 py-2 text-center">
