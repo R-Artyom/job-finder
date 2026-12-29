@@ -86,49 +86,80 @@
 
         <table class="min-w-full border border-gray-400 border-collapse text-sm">
             <thead class="bg-gray-100">
-                <tr>
-                    <th class="border border-gray-400 px-1 py-2 w-16">
-                        <span class="flex items-center justify-center gap-1 cursor-pointer select-none" @click="toggleSort('id')">
+                <tr class="whitespace-nowrap">
+                    <th class="border border-gray-400 px-1 py-2 w-16" :aria-sort="sortAriaSort('id')">
+                        <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('id', 'номеру вакансии')" @click="toggleSort('id')">
                             №
-                            <span class="text-orange-700 font-bold text-xs text-center">{{ sortIconId }}</span>
-                        </span>
+                            <!-- Иконки сортировки имеют одинаковую геометрию, меняются только цвет и направление стрелки -->
+                            <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('id')">
+                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('id') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
+                                <path v-else-if="sortDirection('id') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
+                                <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
+                            </svg>
+                        </button>
                     </th>
-                    <th class="border border-gray-400 px-1 py-2 w-70">
-                        <span class="cursor-pointer select-none" @click="toggleSort('name')">
+                    <th class="border border-gray-400 px-1 py-2 w-70" :aria-sort="sortAriaSort('name')">
+                        <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('name', 'названию вакансии')" @click="toggleSort('name')">
                             Название
-                            <span class="text-orange-700 font-bold text-xs">{{ sortIconName }}</span>
-                        </span>
+                            <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('name')">
+                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('name') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
+                                <path v-else-if="sortDirection('name') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
+                                <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
+                            </svg>
+                        </button>
                     </th>
                     <th class="border border-gray-400 px-1 py-2 w-56">Работодатель</th>
                     <th class="border border-gray-400 px-1 py-2 w-56">Сайт</th>
                     <th class="border border-gray-400 px-1 py-2 w-26">Регион</th>
                     <th class="border border-gray-400 px-1 py-2 w-26">Страна</th>
                     <th class="border border-gray-400 px-1 py-2 w-72">Описание</th>
-                    <th class="border border-gray-400 px-1 py-2 w-18">
-                        <span class="flex items-center justify-center gap-1 cursor-pointer select-none" @click="toggleSort('salaryFrom')">
+                    <th class="border border-gray-400 px-1 py-2 w-18" :aria-sort="sortAriaSort('salaryFrom')">
+                        <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('salaryFrom', 'зарплате от')" @click="toggleSort('salaryFrom')">
                             ЗП от
-                            <span class="text-orange-700 font-bold text-xs text-center">{{ sortIconSalaryFrom }}</span>
-                        </span>
+                            <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('salaryFrom')">
+                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('salaryFrom') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
+                                <path v-else-if="sortDirection('salaryFrom') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
+                                <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
+                            </svg>
+                        </button>
                     </th>
-                    <th class="border border-gray-400 px-1 py-2 w-18">
-                        <span class="flex items-center justify-center gap-1 cursor-pointer select-none" @click="toggleSort('salaryTo')">
+                    <th class="border border-gray-400 px-1 py-2 w-18" :aria-sort="sortAriaSort('salaryTo')">
+                        <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('salaryTo', 'зарплате до')" @click="toggleSort('salaryTo')">
                             ЗП до
-                            <span class="text-orange-700 font-bold text-xs text-center">{{ sortIconSalaryTo }}</span>
-                        </span>
+                            <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('salaryTo')">
+                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('salaryTo') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
+                                <path v-else-if="sortDirection('salaryTo') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
+                                <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
+                            </svg>
+                        </button>
                     </th>
                     <th class="border border-gray-400 px-1 py-2 w-18">Валюта</th>
                     <th class="border border-gray-400 px-1 py-2 w-22">В архиве</th>
-                    <th class="border border-gray-400 px-1 py-2 w-32">
-                        <span class="cursor-pointer select-none" @click="toggleSort('publishedAt')">
+                    <th class="border border-gray-400 px-1 py-2 w-32" :aria-sort="sortAriaSort('publishedAt')">
+                        <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('publishedAt', 'дате публикации')" @click="toggleSort('publishedAt')">
                             Опубликовано
-                            <span class="text-orange-700 font-bold text-xs">{{ sortIconPublishedAt }}</span>
-                        </span>
+                            <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('publishedAt')">
+                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('publishedAt') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
+                                <path v-else-if="sortDirection('publishedAt') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
+                                <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
+                            </svg>
+                        </button>
                     </th>
-                    <th class="border border-gray-400 px-1 py-2 w-32">
-                        <span class="cursor-pointer select-none" @click="toggleSort('createdAt')">
+                    <th class="border border-gray-400 px-1 py-2 w-32" :aria-sort="sortAriaSort('createdAt')">
+                        <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('createdAt', 'дате создания')" @click="toggleSort('createdAt')">
                             Создано
-                            <span class="text-orange-700 font-bold text-xs">{{ sortIconCreatedAt }}</span>
-                        </span>
+                            <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('createdAt')">
+                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('createdAt') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
+                                <path v-else-if="sortDirection('createdAt') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
+                                <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
+                            </svg>
+                        </button>
                     </th>
                 </tr>
                 <tr>
@@ -415,31 +446,6 @@
                 return { label: null, name: 'Список вакансий' };
             },
 
-            // * Computed-свойства для отображения иконок сортировки
-            sortIconId() {
-                const s = this.sort.find(s => s.field === 'id');
-                return s ? (s.order === 'asc' ? '↑' : '↓') : '↕';
-            },
-            sortIconName() {
-                const s = this.sort.find(s => s.field === 'name');
-                return s ? (s.order === 'asc' ? '↑' : '↓') : '↕';
-            },
-            sortIconSalaryFrom() {
-                const s = this.sort.find(s => s.field === 'salaryFrom');
-                return s ? (s.order === 'asc' ? '↑' : '↓') : '↕';
-            },
-            sortIconSalaryTo() {
-                const s = this.sort.find(s => s.field === 'salaryTo');
-                return s ? (s.order === 'asc' ? '↑' : '↓') : '↕';
-            },
-            sortIconPublishedAt() {
-                const s = this.sort.find(s => s.field === 'publishedAt');
-                return s ? (s.order === 'asc' ? '↑' : '↓') : '↕';
-            },
-            sortIconCreatedAt() {
-                const s = this.sort.find(s => s.field === 'createdAt');
-                return s ? (s.order === 'asc' ? '↑' : '↓') : '↕';
-            },
         },
 
         data() {
@@ -969,6 +975,27 @@
                     console.error('Ошибка конвертации даты:', error);
                     return '';
                 }
+            },
+
+            // * Методы для отображения состояния сортировки в заголовке таблицы
+            sortDirection(field) {
+                return this.sort.find(item => item.field === field)?.order || null;
+            },
+
+            sortIconClass(field) {
+                return this.sortDirection(field) ? 'text-orange-700' : 'text-gray-400';
+            },
+
+            sortAriaSort(field) {
+                const direction = this.sortDirection(field);
+                return direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : null;
+            },
+
+            sortAriaLabel(field, label) {
+                const direction = this.sortDirection(field);
+                return direction
+                    ? `Сортировка по ${label}, ${direction === 'asc' ? 'по возрастанию' : 'по убыванию'}. Нажмите, чтобы изменить порядок.`
+                    : `Сортировать по ${label} по возрастанию`;
             },
 
             // Логика переключения сортировки при клике на заголовок колонки таблицы,
