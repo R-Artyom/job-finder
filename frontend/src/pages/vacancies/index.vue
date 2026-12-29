@@ -90,9 +90,10 @@
                     <th class="border border-gray-400 px-1 py-2 w-16" :aria-sort="sortAriaSort('id')">
                         <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('id', 'номеру вакансии')" @click="toggleSort('id')">
                             №
-                            <!-- Иконки сортировки имеют одинаковую геометрию, меняются только цвет и направление стрелки -->
+                            <!-- Иконки сортировки имеют одинаковые габариты, меняются цвет, стрелка и порядок полосок -->
                             <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('id')">
-                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('id') === 'desc'" d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-else d="M9.5 2.5h1M9.5 6.2h2M9.5 9.8h3.5M9.5 13.5h5" />
                                 <path v-if="sortDirection('id') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
                                 <path v-else-if="sortDirection('id') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
                                 <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
@@ -103,7 +104,8 @@
                         <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('name', 'названию вакансии')" @click="toggleSort('name')">
                             Название
                             <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('name')">
-                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('name') === 'desc'" d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-else d="M9.5 2.5h1M9.5 6.2h2M9.5 9.8h3.5M9.5 13.5h5" />
                                 <path v-if="sortDirection('name') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
                                 <path v-else-if="sortDirection('name') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
                                 <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
@@ -119,7 +121,8 @@
                         <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('salaryFrom', 'зарплате от')" @click="toggleSort('salaryFrom')">
                             ЗП от
                             <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('salaryFrom')">
-                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('salaryFrom') === 'desc'" d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-else d="M9.5 2.5h1M9.5 6.2h2M9.5 9.8h3.5M9.5 13.5h5" />
                                 <path v-if="sortDirection('salaryFrom') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
                                 <path v-else-if="sortDirection('salaryFrom') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
                                 <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
@@ -130,7 +133,8 @@
                         <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('salaryTo', 'зарплате до')" @click="toggleSort('salaryTo')">
                             ЗП до
                             <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('salaryTo')">
-                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('salaryTo') === 'desc'" d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-else d="M9.5 2.5h1M9.5 6.2h2M9.5 9.8h3.5M9.5 13.5h5" />
                                 <path v-if="sortDirection('salaryTo') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
                                 <path v-else-if="sortDirection('salaryTo') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
                                 <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
@@ -143,7 +147,8 @@
                         <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('publishedAt', 'дате публикации')" @click="toggleSort('publishedAt')">
                             Опубликовано
                             <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('publishedAt')">
-                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('publishedAt') === 'desc'" d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-else d="M9.5 2.5h1M9.5 6.2h2M9.5 9.8h3.5M9.5 13.5h5" />
                                 <path v-if="sortDirection('publishedAt') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
                                 <path v-else-if="sortDirection('publishedAt') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
                                 <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
@@ -154,7 +159,8 @@
                         <button type="button" class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" :aria-label="sortAriaLabel('createdAt', 'дате создания')" @click="toggleSort('createdAt')">
                             Создано
                             <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" :class="sortIconClass('createdAt')">
-                                <path d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-if="sortDirection('createdAt') === 'desc'" d="M9.5 2.5h5M9.5 6.2h3.5M9.5 9.8h2M9.5 13.5h1" />
+                                <path v-else d="M9.5 2.5h1M9.5 6.2h2M9.5 9.8h3.5M9.5 13.5h5" />
                                 <path v-if="sortDirection('createdAt') === 'asc'" d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5" />
                                 <path v-else-if="sortDirection('createdAt') === 'desc'" d="M3.5 2.5v11m0 0L1 11M3.5 13.5L6 11" />
                                 <path v-else d="M3.5 13.5V2.5m0 0L1 5M3.5 2.5L6 5M3.5 13.5L1 11M3.5 13.5L6 11" />
