@@ -261,7 +261,20 @@
                             </p>
                         </div>
                     </th>
-                    <th class="border border-gray-400 px-1 py-2 w-32">Создано</th>
+                    <th class="border border-gray-400 px-1 py-2 w-32">
+                        <div class="flex flex-col gap-1">
+                            <span>Создано</span>
+                            <div class="flex gap-1">
+                                <input type="date" v-model="createdFromDate" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedFromChange" />
+                                <input type="time" v-model="createdFromTime" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedFromTimeChange" />
+                            </div>
+                            <div class="flex gap-1 mt-1">
+                                <input type="date" v-model="createdToDate" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedToChange" />
+                                <input type="time" v-model="createdToTime" :class="['text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" @change="onCreatedToTimeChange" />
+                            </div>
+                            <p v-if="createdDateError" class="text-xs text-red-600 leading-tight">{{ createdDateError }}</p>
+                        </div>
+                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -509,6 +522,12 @@
                 publishedToDate: '',
                 publishedToTime: '23:59',
                 publishedDateError: null,
+                // Создано (разделено на дату и время)
+                createdFromDate: '',
+                createdFromTime: '00:00',
+                createdToDate: '',
+                createdToTime: '23:59',
+                createdDateError: null,
                 // Сортировка (по умолчанию такая же, как на бэкенде - по id вакансии)
                 sort: [
                     {
@@ -605,13 +624,22 @@
                 // Индикатор подгрузки новой страницы
                 this.isLoadingMore = this.next !== null;
 
-                // Полные даты для API (конвертируем в UTC)
+                // Полные даты публикации для API (конвертируем в UTC)
                 const publishedFrom = this.publishedFromDate
                     ? this.convertLocalToUTC(`${this.publishedFromDate}T${this.publishedFromTime}:00`)
                     : '';
 
                 const publishedTo = this.publishedToDate
                     ? this.convertLocalToUTC(`${this.publishedToDate}T${this.publishedToTime}:00`)
+                    : '';
+
+                // Полные даты создания для API (конвертируем в UTC)
+                const createdFrom = this.createdFromDate
+                    ? this.convertLocalToUTC(`${this.createdFromDate}T${this.createdFromTime}:00`)
+                    : '';
+
+                const createdTo = this.createdToDate
+                    ? this.convertLocalToUTC(`${this.createdToDate}T${this.createdToTime}:00`)
                     : '';
 
                 api.get('/vacancies', {
@@ -652,6 +680,12 @@
                                 ? [
                                     publishedFrom,
                                     publishedTo,
+                                ]
+                                : undefined,
+                            createdAt: (this.createdFromDate || this.createdToDate)
+                                ? [
+                                    createdFrom,
+                                    createdTo,
                                 ]
                                 : undefined,
                         },
@@ -789,9 +823,13 @@
                 if (!this.validatePublishedRange()) {
                     return;
                 }
+                if (!this.validateCreatedRange()) {
+                    return;
+                }
                 this.getVacancies(true);
             },
 
+            // * Дата "Опубликовано"
             // Валидация значений даты "От" и "До" (с учетом временных зон)
             validatePublishedRange() {
                 // Если обе даты пустые - валидно
@@ -867,6 +905,70 @@
                 if (this.publishedToDate) {
                     this.applyFilters();
                 }
+                // Если дата не установлена - игнорируем изменение времени
+            },
+
+            // * Дата "Создано"
+            // Валидация значений даты "От" и "До" (с учетом временных зон)
+            validateCreatedRange() {
+                // Если обе даты пустые - валидно
+                if (!this.createdFromDate && !this.createdToDate) {
+                    this.createdDateError = null;
+                    return true;
+                }
+
+                // Создаем полные даты для сравнения (локальное время)
+                const from = this.createdFromDate
+                    ? new Date(`${this.createdFromDate}T${this.createdFromTime || '00:00'}`)
+                    : null;
+                const to = this.createdToDate
+                    ? new Date(`${this.createdToDate}T${this.createdToTime || '23:59'}`)
+                    : null;
+
+                // Проверяем валидность дат
+                if (from && isNaN(from.getTime())) {
+                    this.createdDateError = 'Некорректная дата "От"';
+                    return false;
+                }
+                if (to && isNaN(to.getTime())) {
+                    this.createdDateError = 'Некорректная дата "До"';
+                    return false;
+                }
+                // Если есть обе даты, проверяем диапазон
+                if (from && to && from > to) {
+                    this.createdDateError = 'Дата "От" не может быть больше даты "До"';
+                    return false;
+                }
+
+                this.createdDateError = null;
+                return true;
+            },
+
+            // Обработчик изменения даты "От"
+            onCreatedFromChange() {
+                // Автоматически устанавливаем время 00:00 при выборе даты
+                if (this.createdFromDate && !this.createdFromTime) this.createdFromTime = '00:00';
+                this.applyFilters();
+            },
+
+            // Обработчик изменения даты "До"
+            onCreatedToChange() {
+                // Автоматически устанавливаем время 23:59 при выборе даты
+                if (this.createdToDate && !this.createdToTime) this.createdToTime = '23:59';
+                this.applyFilters();
+            },
+
+            // Обработчик изменения времени "От"
+            onCreatedFromTimeChange() {
+                // Отправляем запрос только если дата установлена
+                if (this.createdFromDate) this.applyFilters();
+                // Если дата не установлена - игнорируем изменение времени
+            },
+
+            // Обработчик изменения времени "До"
+            onCreatedToTimeChange() {
+                // Отправляем запрос только если дата установлена
+                if (this.createdToDate) this.applyFilters();
                 // Если дата не установлена - игнорируем изменение времени
             },
 

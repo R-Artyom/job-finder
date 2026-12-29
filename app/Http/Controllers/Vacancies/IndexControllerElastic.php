@@ -69,6 +69,9 @@ class IndexControllerElastic extends Controller
             // Дата публикации
             'filters.publishedAt' => 'array|size:2',
             'filters.publishedAt.*' => 'nullable|string',
+            // Дата создания
+            'filters.createdAt' => 'array|size:2',
+            'filters.createdAt.*' => 'nullable|string',
 
             // * Сортировка:
             'sort' => 'array|min:1',
