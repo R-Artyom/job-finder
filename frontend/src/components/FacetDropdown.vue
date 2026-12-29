@@ -3,7 +3,8 @@
         <!-- Кнопка -->
         <button
             type="button"
-            class="w-full text-xs border rounded px-2 py-1 text-left bg-white flex justify-between items-center"
+            class="w-full text-xs px-1 py-0.5 text-left bg-white flex justify-between items-center"
+            :class="open ? 'outline outline-1 outline-orange-700' : ''"
             @click="toggle"
             @keydown.down.prevent="openAndFocus(0)"
             @keydown.enter.prevent="toggle"
@@ -25,7 +26,7 @@
         <!-- Dropdown -->
         <div
             v-if="open"
-            class="absolute z-50 mt-1 bg-white border rounded shadow"
+            class="absolute z-50 mt-1 bg-white border border-gray-400 shadow"
             :class="wide ? 'left-0 w-max min-w-full max-w-[180px] text-left' : 'w-full'"
             @keydown.esc.prevent="close"
             @keydown.down.prevent="focusNext"
@@ -39,7 +40,7 @@
                 type="text"
                 size="1"
                 placeholder="Поиск..."
-                class="w-full text-xs px-2 py-1 border-b outline-none"
+                class="w-full text-xs px-2 py-1 border-b border-gray-400 outline-none"
             />
 
             <!-- Список -->
