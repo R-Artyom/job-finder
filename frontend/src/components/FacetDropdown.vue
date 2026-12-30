@@ -156,9 +156,16 @@ export default {
         visibleOptions() {
             const s = this.search.toLowerCase();
 
-            return this.normalizedOptions.filter(o =>
+            const options = this.normalizedOptions.filter(o =>
                 o.label.toLowerCase().includes(s)
             );
+
+            return [
+                // Сначала показываем выбранные варианты
+                ...options.filter(o => this.isSelected(o.value)),
+                // Затем показываем остальные варианты
+                ...options.filter(o => !this.isSelected(o.value)),
+            ];
         },
 
         selectedLabels() {
