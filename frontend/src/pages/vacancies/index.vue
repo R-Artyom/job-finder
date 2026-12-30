@@ -289,7 +289,11 @@
             </thead>
             <tbody>
                 <tr v-for="vacancy in vacancies" :key="vacancy.id" class="hover:bg-gray-50">
-                    <td class="border border-gray-400 px-1 py-2 text-center">{{ vacancy.id.toLocaleString('ru-RU') }}</td>
+                    <td
+                        class="border border-gray-400 px-1 py-2 text-center cursor-pointer"
+                        title="Скопировать информацию о вакансии"
+                        @click="copyVacancy(vacancy)"
+                    >{{ vacancy.id.toLocaleString('ru-RU') }}</td>
                     <td class="border border-gray-400 px-1 py-2 max-w-48">
                         <div class="flex items-center gap-1 overflow-hidden">
                             <a
@@ -567,6 +571,70 @@
         },
 
         methods: {
+            async copyVacancy(vacancy) {
+                const employer = this.employers[vacancy.employerId] || {};
+                const area = this.areas[vacancy.areaId]?.name;
+                const country = this.countries[vacancy.countryId]?.name;
+                const location = [area, country].filter(Boolean).join(', ') || '—';
+                const employerId = vacancy.employerId
+                    ? String(vacancy.employerId)
+                    : '—';
+                const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;',
+                })[character]);
+                const htmlLink = url => `<a href="${escapeHtml(url)}">${escapeHtml(url)}</a>`;
+                const employerJobfinderUrl = `${window.location.origin}/vacancies?filters[employerId][]=${vacancy.employerId || ''}`;
+                const vacancyJobfinderUrl = `${window.location.origin}/vacancies?filters[vacancyId][]=${vacancy.id}`;
+                const salary = [
+                    vacancy.salaryFrom !== null && vacancy.salaryFrom !== undefined ? `от ${vacancy.salaryFrom}` : null,
+                    vacancy.salaryTo !== null && vacancy.salaryTo !== undefined ? `до ${vacancy.salaryTo}` : null,
+                    vacancy.salaryCurrency,
+                ].filter(Boolean).join(' ');
+                const plainText = [
+                    `## ${employerId} ${employer.name || '—'}`,
+                    ` ${location}`,
+                    ...(employer.siteUrl ? [` ${employer.siteUrl}`] : []),
+                    ` https://hh.ru/employer/${vacancy.employerId || ''}`,
+                    ` ${employerJobfinderUrl}`,
+                    '',
+                    `${this.cleanAllHtml(vacancy.name) || '—'}${salary ? `, ${salary}` : ''}, ${vacancy.createdAt ? this.formatDate(vacancy.createdAt) : '—'}`,
+                    ` https://hh.ru/vacancy/${vacancy.id}`,
+                    ` ${vacancyJobfinderUrl}`,
+                ].join('\n');
+                const html = [
+                    `## ${escapeHtml(employerId)} ${escapeHtml(employer.name || '—')}`,
+                    `&nbsp;${escapeHtml(location)}`,
+                    ...(employer.siteUrl ? [`&nbsp;${htmlLink(employer.siteUrl)}`] : []),
+                    `&nbsp;${htmlLink(`https://hh.ru/employer/${vacancy.employerId || ''}`)}`,
+                    `&nbsp;${htmlLink(employerJobfinderUrl)}`,
+                    '<br>',
+                    `${escapeHtml(this.cleanAllHtml(vacancy.name) || '—')}${salary ? `, ${escapeHtml(salary)}` : ''}, ${escapeHtml(vacancy.createdAt ? this.formatDate(vacancy.createdAt) : '—')}`,
+                    `&nbsp;${htmlLink(`https://hh.ru/vacancy/${vacancy.id}`)}`,
+                    `&nbsp;${htmlLink(vacancyJobfinderUrl)}`,
+                ].join('<br>');
+
+                try {
+                    const clipboardItem = new ClipboardItem({
+                        'text/html': new Blob([html], { type: 'text/html' }),
+                        'text/plain': new Blob([plainText], { type: 'text/plain' }),
+                    });
+                    await navigator.clipboard.write([clipboardItem]);
+                } catch (error) {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = plainText;
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    textarea.remove();
+                }
+            },
+
             openHhLink(event) {
                 this.hhLink = event.clipboardData.getData('text/plain');
                 this.hhLinkError = false;
