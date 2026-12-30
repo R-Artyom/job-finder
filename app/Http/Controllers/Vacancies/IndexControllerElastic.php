@@ -75,7 +75,7 @@ class IndexControllerElastic extends Controller
 
             // * Сортировка:
             'sort' => 'array|min:1',
-            'sort.*.field' => 'required_with:sort|string|in:id,name,salaryFrom,salaryTo,publishedAt,createdAt',
+            'sort.*.field' => 'required_with:sort|string|in:id,name,employerName,salaryFrom,salaryTo,publishedAt,createdAt',
             'sort.*.order' => 'string|in:asc,desc',
         ]);
         // Ошибки валидации
@@ -115,6 +115,7 @@ class IndexControllerElastic extends Controller
             'publishedAt' => 'published_at',
             'createdAt' => 'created_at',
             'name' => 'name.keyword',
+            'employerName' => 'employer_name.keyword',
             'salaryFrom' => 'salary_from',
             'salaryTo' => 'salary_to',
         ];
