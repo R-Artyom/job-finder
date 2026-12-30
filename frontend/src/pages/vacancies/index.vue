@@ -248,28 +248,28 @@
                             @change="applyFilters"
                         />
                     </td>
-                    <td class="border border-gray-400 px-1 py-2">
+                    <td class="border border-gray-400 px-0.5 py-2">
                         <div class="flex flex-col gap-1">
-                            <div class="flex gap-1">
-                                <input type="date" v-model="publishedFromDate" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', publishedFromDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано с: дата" @change="onPublishedFromChange" />
-                                <input type="time" v-model="publishedFromTime" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', publishedFromDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано с: время" @change="onPublishedFromTimeChange" />
+                            <div class="flex gap-0.5">
+                                <input type="date" v-model="publishedFromDate" :class="['min-w-0 text-xs bg-white border px-0 py-0.5 focus:outline-none flex-1', publishedFromDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано с: дата" @change="onPublishedFromChange" />
+                                <input type="time" v-model="publishedFromTime" :class="['min-w-0 text-xs bg-white border px-0 py-0.5 focus:outline-none w-16', publishedFromDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано с: время" @change="onPublishedFromTimeChange" />
                             </div>
-                            <div class="flex gap-1">
-                                <input type="date" v-model="publishedToDate" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', publishedToDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано по: дата" @change="onPublishedToChange" />
-                                <input type="time" v-model="publishedToTime" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', publishedToDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано по: время" @change="onPublishedToTimeChange" />
+                            <div class="flex gap-0.5">
+                                <input type="date" v-model="publishedToDate" :class="['min-w-0 text-xs bg-white border px-0 py-0.5 focus:outline-none flex-1', publishedToDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано по: дата" @change="onPublishedToChange" />
+                                <input type="time" v-model="publishedToTime" :class="['min-w-0 text-xs bg-white border px-0 py-0.5 focus:outline-none w-16', publishedToDate ? 'text-orange-700' : 'text-gray-400', publishedDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Опубликовано по: время" @change="onPublishedToTimeChange" />
                             </div>
                             <p v-if="publishedDateError" class="text-xs text-red-600 leading-tight">{{ publishedDateError }}</p>
                         </div>
                     </td>
-                    <td class="border border-gray-400 px-1 py-2">
+                    <td class="border border-gray-400 px-0.5 py-2">
                         <div class="flex flex-col gap-1">
-                            <div class="flex gap-1">
-                                <input type="date" v-model="createdFromDate" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано с: дата" @change="onCreatedFromChange" />
-                                <input type="time" v-model="createdFromTime" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано с: время" @change="onCreatedFromTimeChange" />
+                            <div class="flex gap-0.5">
+                                <input type="date" v-model="createdFromDate" :class="['min-w-0 text-xs bg-white border px-0 py-0.5 focus:outline-none flex-1', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано с: дата" @change="onCreatedFromChange" />
+                                <input type="time" v-model="createdFromTime" :class="['min-w-0 text-xs bg-white border px-0 py-0.5 focus:outline-none w-16', createdFromDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано с: время" @change="onCreatedFromTimeChange" />
                             </div>
-                            <div class="flex gap-1">
-                                <input type="date" v-model="createdToDate" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none flex-1', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано по: дата" @change="onCreatedToChange" />
-                                <input type="time" v-model="createdToTime" :class="['min-w-0 text-xs bg-white border px-1 py-0.5 focus:outline-none w-13', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано по: время" @change="onCreatedToTimeChange" />
+                            <div class="flex gap-0.5">
+                                <input type="date" v-model="createdToDate" :class="['min-w-0 text-xs bg-white border px-0 py-0.5 focus:outline-none flex-1', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано по: дата" @change="onCreatedToChange" />
+                                <input type="time" v-model="createdToTime" :class="['min-w-0 text-xs bg-white border px-0 py-0.5 focus:outline-none w-16', createdToDate ? 'text-orange-700' : 'text-gray-400', createdDateError ? 'border-red-600 focus:border-red-600' : 'border-transparent focus:border-orange-700']" aria-label="Создано по: время" @change="onCreatedToTimeChange" />
                             </div>
                             <p v-if="createdDateError" class="text-xs text-red-600 leading-tight">{{ createdDateError }}</p>
                         </div>
